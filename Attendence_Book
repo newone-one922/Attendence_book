@@ -1,0 +1,99 @@
+  
+    
+    
+from datetime import date
+
+filename = "attendance_Book.txt"
+
+# Mark student attendance
+def mark_attendance():
+    name = input("Enter student name: ").strip()
+    status = input("Enter status (present/absent): ").strip().lower()
+    today = date.today()
+
+    if not name:
+        print("Student name cannot be empty")
+        return
+
+    if status not in ["present", "absent"]:
+        print("Invalid status!")
+        return
+
+    with open(filename, "a") as f:
+        f.write(f"{name}:{today}:{status}\n")
+
+    print("Attendance saved successfully!")
+
+
+# Check one student's present days
+def check_attendance():
+    student = input("Enter student name: ").strip().lower()
+
+    present_days = set()
+
+    try:
+        with open(filename, "r") as f:
+            for line in f:
+                name, day, status = line.strip().split(":")
+
+                if name.strip().lower() == student:
+                    if status.strip().lower() == "present":
+                        present_days.add(day)
+
+        print(f"\n{student} was present for {len(present_days)} days")
+
+    except FileNotFoundError:
+        print("No attendance records found!")
+
+
+# View all students' attendance
+def view_attendance():
+    students = {}
+
+    try:
+        with open(filename, "r") as f:
+            for line in f:
+                name, day, status = line.strip().split(":")
+                name = name.strip()
+                status = status.strip().lower()
+
+                if name not in students:
+                    students[name] = set()
+
+                if status == "present":
+                    students[name].add(day)
+
+        print("\nStudent Attendance Report")
+
+        for name, days in students.items():
+            print(f"{name}: {len(days)} days present")
+
+    except FileNotFoundError:
+        print("No attendance records found!")
+
+
+# Main menu
+while True:
+    print("\n===== STUDENT ATTENDANCE SYSTEM =====")
+    print("1. Mark Attendance")
+    print("2. Check One Student Attendance")
+    print("3. View All Students Attendance")
+    print("4. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        mark_attendance()
+
+    elif choice == "2":
+        check_attendance()
+
+    elif choice == "3":
+        view_attendance()
+
+    elif choice == "4":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice! Try again.")
